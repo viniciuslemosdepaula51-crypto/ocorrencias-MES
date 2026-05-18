@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Ocorrência MES — Mobile (Assinaturas lado a lado)</title>
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#ffffff;
+      --accent:#0b63d6;
+      --muted:#6b7280;
+      --radius:10px;
+      --gap:12px;
+      --font: "Helvetica Neue", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background:var(--bg);
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:12px;
+    }
+
+    .app {
+      max-width:900px;
+      margin:0 auto;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    header h1{
+      font-size:18px;
+      margin:0;
+      line-height:1;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:0 2px 6px rgba(15,23,42,0.06);
+      margin-bottom:12px;
+    }
+
+    label{
+      display:block;
+      font-weight:700;
+      margin-bottom:6px;
+      font-size:13px;
+    }
+
+    input[type="text"], input[type="date"], textarea, select {
+      width:100%;
+      padding:12px;
+      border-radius:8px;
+      border:1px solid #e5e7eb;
+      font-size:15px;
+      background:#fff;
+      outline:none;
+    }
+    textarea{ min-height:110px; resize:vertical; }
+
+    .row { margin-bottom:10px; }
+
+    .small { font-size:13px; color:var(--muted); margin-top:6px; }
+
+    .file-input {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .file-input input[type=file]{
+      flex:1;
+    }
+
+    .btn {
+      display:inline-block;
+      width:100%;
+      padding:12px;
+      border-radius:10px;
+      border:0;
+      font-weight:700;
+      font-size:15px;
+      cursor:pointer;
+    }
+    .btn-primary{ background:var(--accent); color:#fff; margin-top:8px; }
+    .btn-secondary{ background:#eef2ff; color:var(--accent); margin-top:8px; }
+
+    /* Preview (A4) - compact for mobile */
+    .preview {
+      background:#fff;
+      border-radius:8px;
+      padding:12px;
+      margin-bottom:120px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.04);
+    }
+    .doc-title{ text-align:center; font-weight:700; font-size:16px; margin-bottom:8px; }
+    .meta-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+    .meta-item{ flex:1 1 48%; font-size:14px; }
+    .section-title{ font-weight:700; margin-top:8px; font-size:14px; }
+    .block-text{ font-size:14px; color:#111827; margin-top:6px; white-space:pre-wrap; }
+
+    /* Larger evidence thumbnails for better visualization */
+    .evidence-grid{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:10px;
+      margin-top:8px;
+    }
+    .evidence-item{
+      border-radius:8px;
+      overflow:hidden;
+      border:1px solid #e5e7eb;
+      background:#fafafa;
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-start;
+      padding-bottom:8px;
+    }
+    .evidence-item img{
+      width:100%;
+      height:220px; /* aumentado para melhor visualização */
+      object-fit:cover;
+      display:block;
+    }
+    .evidence-caption{
+      padding:8px;
+      font-size:13px;
+      color:var(--muted);
+      width:100%;
+      text-align:left;
+    }
+
+    /* Signatures side-by-side, smaller boxes */
+    .signatures{
+      margin-top:12px;
+      display:flex;
+      gap:12px;
+      justify-content:space-between;
+      align-items:flex-start;
+      overflow-x:auto; /* permite rolagem lateral em telas muito estreitas */
+      padding-bottom:6px;
+    }
+    .sig-box{
+      flex:0 0 30%; /* cada caixa ocupa ~30% do espaço, mantendo lado a lado */
+      min-width:110px; /* evita ficar muito pequeno */
+      text-align:center;
+    }
+    .sig-label{ font-weight:700; margin-bottom:6px; font-size:13px; }
+    .sig-line{
+      border-top:1.6px solid #111827; /* linha mais fina que antes */
+      height:1px;
+      width:100%;
+      margin-top:8px;
+    }
+    /* Make signature area visually smaller */
+    .sig-box .sig-line{ margin-top:14px; }
+
+    /* If screen too narrow, keep side-by-side but allow horizontal scroll */
+    @media (max-width:420px){
+      .evidence-item img{ height:160px; }
+      .evidence-grid{ grid-template-columns: 1fr; }
+      .sig-box{ min-width:120px; }
+    }
+
+    /* Sticky footer actions for mobile */
+    .footer-actions{
+      position:fixed;
+      left:12px;
+      right:12px;
+      bottom:12px;
+      display:flex;
+      gap:8px;
+      z-index:999;
+    }
+    .footer-actions .btn{ flex:1; }
+
+    /* Print rules */
+    @page { size: A4; margin: 20mm; }
+    @media print {
+      body{ background:#fff; padding:0; }
+      .footer-actions, header, .card { display:none !important; }
+      .preview{ box-shadow:none; margin:0; border-radius:0; padding:20mm; }
+      .evidence-item img{ height:260px; }
+      .signatures{ display:flex; gap:24px; }
+      .sig-box{ padding-top:0; }
+      .sig-line{ margin-top:28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Ocorrência MES — Mobile</h1>
+    </header>
+
+    <div class="card" role="form" aria-label="Formulário de ocorrência">
+      <div class="row">
+        <label for="celula">Célula</label>
+        <input id="celula" type="text" placeholder="Ex.: Dobradeira Chapa Grossa" value="Dobradeira Chapa Grossa">
+      </div>
+
+      <div class="row">
+        <label for="setor">Setor</label>
+        <input id="setor" type="text" placeholder="Ex.: 309" value="309">
+      </div>
+
+      <div class="row">
+        <label for="bancada">Bancada/Recurso</label>
+        <input id="bancada" type="text" placeholder="Ex.: DR301_01" value="DR301_01">
+      </div>
+
+      <div class="row">
+        <label for="dataOcorrido">Data do ocorrido</label>
+        <input id="dataOcorrido" type="date" value="2026-05-10">
+      </div>
+
+      <div class="row">
+        <label for="ocorrido">Ocorrido</label>
+        <textarea id="ocorrido">No dia 10/05/2026 durante a inspeção da tarde, foi identificado que a tela do painel estava trincada.</textarea>
+      </div>
+
+      <div class="row">
+        <label for="resolucao">Resolução</label>
+        <textarea id="resolucao">Será substituída por uma nova tela até o final da semana.</textarea>
+      </div>
+
+      <div class="row">
+        <label for="responsavel">Responsável pelo registro</label>
+        <input id="responsavel" type="text" value="João da Silva">
+      </div>
+
+      <div class="row">
+        <label for="valorDano">Valor aproximado do dano</label>
+        <input id="valorDano" type="text" value="Item não reutilizável.">
+      </div>
+
+      <div class="row">
+        <label for="evidencias">Evidências (fotos) — use câmera ou galeria</label>
+        <div class="file-input">
+          <input id="evidencias" type="file" accept="image/*" capture="environment" multiple>
+        </div>
+        <div class="small">Máx. 9 imagens. Miniaturas maiores para melhor visualização.</div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <button id="btnPreview" class="btn btn-secondary">Atualizar Pré-visualização</button>
+      </div>
+    </div>
+
+    <div id="preview" class="preview" role="document" aria-live="polite">
+      <div class="doc-title">Ocorrência MES</div>
+
+      <div class="meta-row">
+        <div class="meta-item"><strong>Célula</strong><div id="pvCelula">Dobradeira Chapa Grossa</div></div>
+        <div class="meta-item"><strong>Setor</strong><div id="pvSetor">309</div></div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-item"><strong>Bancada/Recurso</strong><div id="pvBancada">DR301_01</div></div>
+        <div class="meta-item"><strong>Data</strong><div id="pvData">10/05/2026</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Ocorrido</div>
+        <div id="pvOcorrido" class="block-text">No dia 10/05/2026 durante a inspeção da tarde, foi identificado que a tela do painel estava trincada.</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Resolução</div>
+        <div id="pvResolucao" class="block-text">Será substituída por uma nova tela até o final da semana.</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Responsável pelo registro</div>
+        <div id="pvResponsavel" class="block-text">João da Silva</div>
+        <div style="height:8px"></div>
+        <div class="section-title">Valor aproximado do dano</div>
+        <div id="pvValor" class="block-text">Item não reutilizável.</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Evidências</div>
+        <div id="pvEvidences" class="evidence-grid" aria-live="polite">
+          <div class="small" style="padding:8px 0; color:var(--muted); grid-column:1/-1">Nenhuma imagem anexada.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Assinaturas</div>
+        <div class="signatures" role="group" aria-label="Assinaturas dos líderes">
+          <div class="sig-box">
+            <div class="sig-label">Líder Diurno</div>
+            <div class="sig-line" aria-hidden="true"></div>
+          </div>
+
+          <div class="sig-box">
+            <div class="sig-label">Líder Noturno</div>
+            <div class="sig-line" aria-hidden="true"></div>
+          </div>
+
+          <div class="sig-box">
+            <div class="sig-label">Líder 5º Turno</div>
+            <div class="sig-line" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px; font-size:12px; color:var(--muted)">Registro: <span id="pvFooterResponsible">João da Silva</span></div>
+    </div>
+
+    <div class="footer-actions" role="toolbar" aria-label="Ações">
+      <button id="btnClear" class="btn btn-secondary">Limpar imagens</button>
+      <button id="btnPrint" class="btn btn-primary">Gerar PDF</button>
+    </div>
+  </div>
+
+  <script>
+    // Mobile-friendly preview and print (updated for larger images and side-by-side signatures)
+    const celula = document.getElementById('celula');
+    const setor = document.getElementById('setor');
+    const bancada = document.getElementById('bancada');
+    const dataOcorrido = document.getElementById('dataOcorrido');
+    const ocorrido = document.getElementById('ocorrido');
+    const resolucao = document.getElementById('resolucao');
+    const responsavel = document.getElementById('responsavel');
+    const valorDano = document.getElementById('valorDano');
+    const evidencias = document.getElementById('evidencias');
+
+    const pvCelula = document.getElementById('pvCelula');
+    const pvSetor = document.getElementById('pvSetor');
+    const pvBancada = document.getElementById('pvBancada');
+    const pvData = document.getElementById('pvData');
+    const pvOcorrido = document.getElementById('pvOcorrido');
+    const pvResolucao = document.getElementById('pvResolucao');
+    const pvResponsavel = document.getElementById('pvResponsavel');
+    const pvValor = document.getElementById('pvValor');
+    const pvEvidences = document.getElementById('pvEvidences');
+    const pvFooterResponsible = document.getElementById('pvFooterResponsible');
+
+    function formatDateInputToDisplay(value){
+      if(!value) return '';
+      const d = new Date(value);
+      if(isNaN(d)) return value;
+      const dd = String(d.getDate()).padStart(2,'0');
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const yyyy = d.getFullYear();
+      return dd + '/' + mm + '/' + yyyy;
+    }
+
+    function escapeHtml(text){
+      return (text||'').replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; });
+    }
+
+    function updatePreview(){
+      pvCelula.textContent = celula.value || '';
+      pvSetor.textContent = setor.value || '';
+      pvBancada.textContent = bancada.value || '';
+      pvData.textContent = dataOcorrido.value ? formatDateInputToDisplay(dataOcorrido.value) : '';
+      pvOcorrido.innerHTML = escapeHtml(ocorrido.value || '');
+      pvResolucao.innerHTML = escapeHtml(resolucao.value || '');
+      pvResponsavel.textContent = responsavel.value || '';
+      pvValor.textContent = valorDano.value || '';
+      pvFooterResponsible.textContent = responsavel.value || '';
+    }
+
+    // Handle images (max 9) and render larger thumbnails
+    evidencias.addEventListener('change', function(){
+      const files = Array.from(evidencias.files).slice(0,9);
+      pvEvidences.innerHTML = '';
+      if(files.length === 0){
+        pvEvidences.innerHTML = '<div class="small" style="padding:8px 0; color:var(--muted); grid-column:1/-1">Nenhuma imagem anexada.</div>';
+        return;
+      }
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = function(e){
+          const div = document.createElement('div');
+          div.className = 'evidence-item';
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.alt = 'Foto ' + (idx+1);
+          const cap = document.createElement('div');
+          cap.className = 'evidence-caption';
+          cap.textContent = 'Foto ' + (idx+1);
+          div.appendChild(img);
+          div.appendChild(cap);
+          pvEvidences.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    document.getElementById('btnPreview').addEventListener('click', function(){
+      updatePreview();
+      document.getElementById('preview').scrollIntoView({behavior:'smooth'});
+    });
+
+    document.getElementById('btnClear').addEventListener('click', function(){
+      evidencias.value = '';
+      pvEvidences.innerHTML = '<div class="small" style="padding:8px 0; color:var(--muted); grid-column:1/-1">Nenhuma imagem anexada.</div>';
+    });
+
+    document.getElementById('btnPrint').addEventListener('click', function(){
+      updatePreview();
+      // small delay to ensure images render
+      setTimeout(()=> window.print(), 300);
+    });
+
+    ['celula','setor','bancada','dataOcorrido','ocorrido','resolucao','responsavel','valorDano'].forEach(id=>{
+      const el = document.getElementById(id);
+      el.addEventListener('input', updatePreview);
+    });
+
+    window.addEventListener('load', function(){
+      pvEvidences.innerHTML = '<div class="small" style="padding:8px 0; color:var(--muted); grid-column:1/-1">Nenhuma imagem anexada.</div>';
+      updatePreview();
+    });
+  </script>
+</body>
+</html>
